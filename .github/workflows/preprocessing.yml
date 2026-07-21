@@ -1,0 +1,38 @@
+name: Automated Preprocessing
+
+on:
+  push:
+    paths:
+      - "telco_customer_churn_raw/**"
+      - "preprocessing/automate_Albert-Ade-Kristadeo.py"
+      - ".github/workflows/preprocessing.yml"
+  workflow_dispatch: {}
+
+jobs:
+  preprocess:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install pandas scikit-learn
+
+      - name: Run automated preprocessing
+        working-directory: preprocessing
+        run: python automate_Albert-Ade-Kristadeo.py --input ../telco_customer_churn_raw/Telco-Customer-Churn.csv --output telco_customer_churn_preprocessing
+
+      - name: Commit refreshed processed dataset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add preprocessing/telco_customer_churn_preprocessing
+          git diff --cached --quiet || git commit -m "chore: refresh preprocessed dataset [automated]"
+          git push
